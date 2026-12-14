@@ -189,8 +189,11 @@ export function buildChatModelOptions(
 ) {
   const disableStreaming = runtimeOptions.disableStreaming ?? false;
   const maxTokens = runtimeOptions.maxTokens;
+  const reasoningEffort = process.env.LLM_REASONING_EFFORT?.trim();
   const options = {
     modelName: modelConfig.llmModel,
+    // Passed verbatim as `reasoning_effort` (e.g. "none" disables Ollama/Qwen thinking).
+    ...(reasoningEffort ? { modelKwargs: { reasoning_effort: reasoningEffort } } : {}),
     timeout: modelConfig.llmTimeoutMs,
     maxRetries: modelConfig.llmMaxRetries,
     apiKey: modelConfig.llmApiKey,

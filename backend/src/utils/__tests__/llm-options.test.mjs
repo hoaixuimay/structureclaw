@@ -76,6 +76,25 @@ describe('LLM model options', () => {
     }
   });
 
+  test('passes LLM_REASONING_EFFORT through as reasoning_effort', async () => {
+    const previous = process.env.LLM_REASONING_EFFORT;
+    try {
+      const { buildChatModelOptions } = await import('../../../dist/utils/llm.js');
+
+      delete process.env.LLM_REASONING_EFFORT;
+      expect(buildChatModelOptions(baseConfig, 0)).not.toHaveProperty('modelKwargs');
+
+      process.env.LLM_REASONING_EFFORT = 'none';
+      expect(buildChatModelOptions(baseConfig, 0).modelKwargs).toEqual({ reasoning_effort: 'none' });
+    } finally {
+      if (previous === undefined) {
+        delete process.env.LLM_REASONING_EFFORT;
+      } else {
+        process.env.LLM_REASONING_EFFORT = previous;
+      }
+    }
+  });
+
   test('can disable LangChain invoke streaming for graph-state correctness', async () => {
     const { buildChatModelOptions } = await import('../../../dist/utils/llm.js');
 

@@ -342,6 +342,14 @@ function createCallModelNode(
       }
     }
     const currentTurnMessages = lastHumanIndex === -1 ? msgs : msgs.slice(lastHumanIndex + 1);
+
+    // Surface failed tool results (early returns and thrown errors) that tools don't log themselves.
+    for (let i = msgs.length - 1; i >= 0 && getMessageType(msgs[i]) === 'tool'; i--) {
+      const toolText = extractMessageText(msgs[i]);
+      if (/^Error|"error"|"success"\s*:\s*false/i.test(toolText)) {
+        log.warn({ node: 'agent', tool: getToolName(msgs[i]), preview: toolText.slice(0, 1500) }, 'tool returned error');
+      }
+    }
     const toolCallCount = currentTurnMessages.reduce((count, m) => {
       if (
         m != null
